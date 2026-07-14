@@ -3,6 +3,7 @@
     "esbenp.prettier-vscode",
     "dbaeumer.vscode-eslint",
     "editorconfig.editorconfig",
-    "johnpapa.vscode-peacock"
+    "johnpapa.vscode-peacock",
+    "bradlc.vscode-tailwindcss"
   ]
 }
