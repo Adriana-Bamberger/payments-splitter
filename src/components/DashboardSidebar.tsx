@@ -16,6 +16,7 @@ import {
 import { useState } from 'react';
 import { groupExportFilename } from '../lib/groupExport';
 import type { Group } from '../lib/types';
+import { ThemeToggle } from './ThemeToggle';
 
 type DashboardSidebarProps = {
   group: Group;
@@ -98,9 +99,10 @@ export function DashboardSidebar({ group, onExit }: DashboardSidebarProps) {
           </SidebarItemGroup>
         </SidebarItems>
 
-        <p className="mt-auto px-2 pb-2 text-xs text-gray-400 dark:text-gray-500">
-          All amounts in NZD
-        </p>
+        <div className="mt-auto">
+          <p className="px-2 pb-2 text-xs text-gray-400 dark:text-gray-500">All amounts in NZD</p>
+          <ThemeToggle />
+        </div>
       </div>
     </Sidebar>
   );
