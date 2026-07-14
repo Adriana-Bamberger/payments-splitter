@@ -84,7 +84,7 @@ export function DashboardSidebar({ group, onExit }: DashboardSidebarProps) {
               as="button"
               icon={ArrowDownToBracket}
               onClick={handleSaveGroup}
-              className="w-full cursor-pointer"
+              className="w-full cursor-pointer text-left"
             >
               Save Group
             </SidebarItem>
@@ -92,7 +92,7 @@ export function DashboardSidebar({ group, onExit }: DashboardSidebarProps) {
               as="button"
               icon={UserRemove}
               onClick={onExit}
-              className="w-full cursor-pointer"
+              className="w-full cursor-pointer text-left"
             >
               Exit
             </SidebarItem>

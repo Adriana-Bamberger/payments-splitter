@@ -105,10 +105,18 @@ export function AddTransactionModal({
       show={show}
       onClose={onClose}
       size="4xl"
-      theme={{ content: { inner: 'relative flex max-h-[90dvh] flex-col' } }}
+      theme={{
+        content: {
+          // flowbite-react merges theme overrides with twMerge rather than
+          // replacing them, so the base bg-white/shadow/rounded-lg need an
+          // explicit counteracting utility each, not just omission.
+          inner:
+            'relative flex max-h-[90dvh] flex-col rounded-none bg-transparent shadow-none dark:bg-transparent',
+        },
+      }}
     >
       <ModalBody className="p-0">
-        <div className="flex flex-col items-center gap-4 p-4 sm:flex-row sm:items-start">
+        <div className="flex flex-col items-center justify-center gap-4 p-4 sm:flex-row sm:items-start">
           <div className="w-full max-w-md rounded-lg bg-white p-6 shadow dark:bg-gray-800">
             <div className="flex items-center justify-between border-b border-gray-200 pb-4 dark:border-gray-600">
               <h2 className="text-xl font-bold text-gray-900 dark:text-white">Add Transaction</h2>
