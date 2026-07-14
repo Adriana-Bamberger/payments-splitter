@@ -70,9 +70,11 @@ export function TransactionsTable({
         <div className="overflow-x-auto">
           <Table striped>
             <TableHead>
-              <TableHeadCell>Details</TableHeadCell>
-              <TableHeadCell>You owe {formatCents(totals.youOweCents)}</TableHeadCell>
-              <TableHeadCell>You are owed {formatCents(totals.youAreOwedCents)}</TableHeadCell>
+              <TableRow>
+                <TableHeadCell>Details</TableHeadCell>
+                <TableHeadCell>You owe {formatCents(totals.youOweCents)}</TableHeadCell>
+                <TableHeadCell>You are owed {formatCents(totals.youAreOwedCents)}</TableHeadCell>
+              </TableRow>
             </TableHead>
             <TableBody className="divide-y divide-gray-100 dark:divide-gray-700">
               {visibleTransactions.map(transaction => {
