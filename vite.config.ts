@@ -15,6 +15,14 @@ const dirname =
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
   plugins: [react(), tailwindcss(), flowbiteReact()],
+  server: {
+    // Exposes the dev server on the LAN so join-by-code works across devices;
+    // the API server itself stays on localhost and is reached via this proxy.
+    host: true,
+    proxy: {
+      '/api': 'http://localhost:3001',
+    },
+  },
   test: {
     projects: [
       {

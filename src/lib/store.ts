@@ -74,7 +74,53 @@ export function createLocalGroupStore(): GroupStore {
   };
 }
 
-export const store: GroupStore = createLocalGroupStore();
+// Talks to the Express + lowdb server (Phase 6) via Vite's dev proxy, so
+// join-by-code works across devices on the same network, not just this browser.
+export function createApiGroupStore(): GroupStore {
+  return {
+    async createGroup(groupName, creatorName) {
+      const res = await fetch('/api/groups', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ groupName, creatorName }),
+      });
+      if (!res.ok) throw new Error(`Failed to create group (${res.status})`);
+      return res.json();
+    },
+
+    async getGroup(code) {
+      const res = await fetch(`/api/groups/${code}`);
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(`Failed to fetch group ${code} (${res.status})`);
+      return res.json();
+    },
+
+    async joinGroup(code, name) {
+      const res = await fetch(`/api/groups/${code}/join`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name }),
+      });
+      if (res.status === 404) return { ok: false, error: 'not_found' };
+      if (res.status === 409) return { ok: false, error: 'duplicate_name' };
+      if (!res.ok) throw new Error(`Failed to join group ${code} (${res.status})`);
+      const { group, person } = await res.json();
+      return { ok: true, group, person };
+    },
+
+    async saveGroup(group) {
+      const res = await fetch(`/api/groups/${group.code}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(group),
+      });
+      if (!res.ok) throw new Error(`Failed to save group ${group.code} (${res.status})`);
+      return res.json();
+    },
+  };
+}
+
+export const store: GroupStore = createApiGroupStore();
 
 // R27: client-side cache of "which group/name am I currently in", kept
 // separately from group data itself so it survives regardless of which
