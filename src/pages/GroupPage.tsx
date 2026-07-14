@@ -1,17 +1,19 @@
 import { Button } from 'flowbite-react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
+import { AddTransactionModal } from '../components/AddTransactionModal';
 import { DashboardSidebar } from '../components/DashboardSidebar';
 import { EmptyTransactions } from '../components/EmptyTransactions';
 import { TransactionsTable } from '../components/TransactionsTable';
 import { clearSession, getSession, store } from '../lib/store';
-import type { Group } from '../lib/types';
+import type { Group, PersonId, Split } from '../lib/types';
 
 export function GroupPage() {
   const { code } = useParams<{ code: string }>();
   const navigate = useNavigate();
   const [group, setGroup] = useState<Group | null>(null);
   const [loading, setLoading] = useState(true);
+  const [addModalOpen, setAddModalOpen] = useState(false);
 
   useEffect(() => {
     const session = getSession();
@@ -54,6 +56,30 @@ export function GroupPage() {
     setGroup(updated);
   }
 
+  async function handleAddTransaction(input: {
+    description: string;
+    amountCents: number;
+    payerId: PersonId;
+    participantIds: PersonId[];
+    split: Split;
+  }) {
+    if (!group) return;
+    const updated: Group = {
+      ...group,
+      transactions: [
+        ...group.transactions,
+        {
+          id: crypto.randomUUID(),
+          createdAt: new Date().toISOString(),
+          ...input,
+        },
+      ],
+    };
+    await store.saveGroup(updated);
+    setGroup(updated);
+    setAddModalOpen(false);
+  }
+
   const locked = group.settledAt !== null;
   const hasTransactions = group.transactions.length > 0;
 
@@ -63,7 +89,7 @@ export function GroupPage() {
       <main className="flex-1 p-8">
         {!locked && (
           <div className="mb-6 flex justify-end gap-3">
-            <Button color="default" pill>
+            <Button color="default" pill onClick={() => setAddModalOpen(true)}>
               Add Transaction
             </Button>
             {hasTransactions && (
@@ -85,6 +111,14 @@ export function GroupPage() {
         ) : (
           <EmptyTransactions />
         )}
+
+        <AddTransactionModal
+          show={addModalOpen}
+          people={group.people}
+          currentPerson={currentPerson}
+          onClose={() => setAddModalOpen(false)}
+          onConfirm={handleAddTransaction}
+        />
       </main>
     </div>
   );
