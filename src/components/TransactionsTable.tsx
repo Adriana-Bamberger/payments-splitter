@@ -109,7 +109,7 @@ export function TransactionsTable({
                           type="button"
                           aria-label={`Delete ${details}`}
                           onClick={() => handleDeleteClick(transaction)}
-                          className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1.5 text-gray-400 opacity-0 hover:bg-gray-100 hover:text-red-600 group-hover:opacity-100 dark:hover:bg-gray-600"
+                          className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1.5 text-gray-400 opacity-0 hover:bg-gray-100 hover:text-red-600 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 group-hover:opacity-100 dark:hover:bg-gray-600"
                         >
                           <TrashBin className="h-4 w-4" />
                         </button>
@@ -132,7 +132,7 @@ export function TransactionsTable({
             <button
               type="button"
               onClick={() => handleUndo(transaction.id)}
-              className="ml-auto text-sm font-semibold text-primary-600 hover:text-primary-800 dark:text-primary-500"
+              className="ml-auto rounded text-sm font-semibold text-primary-600 hover:text-primary-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-primary-500"
             >
               Undo
             </button>

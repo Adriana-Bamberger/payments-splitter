@@ -72,14 +72,14 @@ export function SplitOptionsPanel({
   const equalShares = splitEqually(amountCents, participantIds);
 
   return (
-    <div className="w-80 shrink-0 rounded-lg bg-white p-6 shadow dark:bg-gray-800">
+    <div className="w-full max-w-md shrink-0 rounded-lg bg-white p-6 shadow sm:w-80 dark:bg-gray-800">
       <div className="flex items-center justify-between border-b border-gray-200 pb-4 dark:border-gray-600">
         <h3 className="text-lg font-bold text-gray-900 dark:text-white">Choose split options</h3>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close split options"
-          className="rounded-lg p-1.5 hover:bg-gray-100 dark:hover:bg-gray-700"
+          className="rounded-lg p-1.5 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:bg-gray-700"
         >
           <Close className="h-5 w-5 text-gray-500 dark:text-gray-400" />
         </button>
@@ -103,7 +103,7 @@ export function SplitOptionsPanel({
               {participants.map(person => (
                 <div key={person.id} className="flex items-center justify-between gap-3">
                   <span className="text-sm text-gray-700 dark:text-gray-300">{person.name}</span>
-                  <div className="flex items-center gap-1 rounded-lg border border-gray-300 bg-gray-50 px-2 py-1 dark:border-gray-600 dark:bg-gray-700">
+                  <div className="flex items-center gap-1 rounded-lg border border-gray-300 bg-gray-50 px-2 py-1 focus-within:border-primary-500 focus-within:ring-1 focus-within:ring-primary-500 dark:border-gray-600 dark:bg-gray-700">
                     <span className="text-sm text-gray-400">$</span>
                     <input
                       type="text"
@@ -145,7 +145,7 @@ export function SplitOptionsPanel({
               {participants.map(person => (
                 <div key={person.id} className="flex items-center justify-between gap-3">
                   <span className="text-sm text-gray-700 dark:text-gray-300">{person.name}</span>
-                  <div className="flex items-center gap-1 rounded-lg border border-gray-300 bg-gray-50 px-2 py-1 dark:border-gray-600 dark:bg-gray-700">
+                  <div className="flex items-center gap-1 rounded-lg border border-gray-300 bg-gray-50 px-2 py-1 focus-within:border-primary-500 focus-within:ring-1 focus-within:ring-primary-500 dark:border-gray-600 dark:bg-gray-700">
                     <input
                       type="text"
                       inputMode="decimal"

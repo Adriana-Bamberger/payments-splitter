@@ -15,12 +15,14 @@ export function CreateGroupForm() {
   const [nameError, setNameError] = useState<string | null>(null);
   const [groupNameError, setGroupNameError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const [createdGroup, setCreatedGroup] = useState<Group | null>(null);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setNameError(null);
     setGroupNameError(null);
+    setFormError(null);
 
     const trimmedName = name.trim();
     const trimmedGroupName = groupName.trim();
@@ -37,11 +39,15 @@ export function CreateGroupForm() {
     if (hasError) return;
 
     setSubmitting(true);
-    const { group, person } = await store.createGroup(trimmedGroupName, trimmedName);
-    setSubmitting(false);
-
-    setSession({ groupCode: group.code, userName: person.name });
-    setCreatedGroup(group);
+    try {
+      const { group, person } = await store.createGroup(trimmedGroupName, trimmedName);
+      setSession({ groupCode: group.code, userName: person.name });
+      setCreatedGroup(group);
+    } catch {
+      setFormError('Something went wrong — check your connection and try again.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -84,6 +90,8 @@ export function CreateGroupForm() {
           />
           {groupNameError && <HelperText color="failure">{groupNameError}</HelperText>}
         </div>
+
+        {formError && <p className="text-sm text-red-600 dark:text-red-400">{formError}</p>}
 
         <Button type="submit" color="default" pill className="w-full" disabled={submitting}>
           Create group &rarr;

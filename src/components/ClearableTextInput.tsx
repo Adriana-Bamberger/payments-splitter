@@ -30,7 +30,7 @@ export function ClearableTextInput({
       type="button"
       onClick={onClear}
       aria-label="Clear"
-      className="pointer-events-auto -m-1 rounded p-1 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+      className="pointer-events-auto -m-1 rounded p-1 text-gray-500 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-gray-400 dark:hover:text-gray-200"
     >
       <Close {...svgProps} />
     </button>

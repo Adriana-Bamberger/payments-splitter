@@ -19,7 +19,7 @@ type AddTransactionModalProps = {
     payerId: PersonId;
     participantIds: PersonId[];
     split: Split;
-  }) => void;
+  }) => Promise<void>;
 };
 
 function isSplitValid(split: Split, amountCents: number): boolean {
@@ -41,6 +41,8 @@ export function AddTransactionModal({
   const [payerId, setPayerId] = useState<PersonId>(currentPerson.id);
   const [split, setSplit] = useState<Split>({ type: 'equal' });
   const [splitPanelOpen, setSplitPanelOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const participants = [currentPerson, ...chipPeople];
   const participantIds = participants.map(p => p.id);
@@ -57,6 +59,8 @@ export function AddTransactionModal({
       setPayerId(currentPerson.id);
       setSplit({ type: 'equal' });
       setSplitPanelOpen(false);
+      setSubmitting(false);
+      setErrorMessage(null);
     }
   }, [show, currentPerson.id]);
 
@@ -73,15 +77,24 @@ export function AddTransactionModal({
     validAmountCents > 0 &&
     isSplitValid(split, validAmountCents);
 
-  function handleConfirm() {
-    if (!canConfirm) return;
-    onConfirm({
-      description: description.trim(),
-      amountCents: validAmountCents,
-      payerId,
-      participantIds,
-      split,
-    });
+  async function handleConfirm() {
+    if (!canConfirm || submitting) return;
+    setSubmitting(true);
+    setErrorMessage(null);
+    try {
+      await onConfirm({
+        description: description.trim(),
+        amountCents: validAmountCents,
+        payerId,
+        participantIds,
+        split,
+      });
+    } catch {
+      setErrorMessage(
+        'Something went wrong saving this transaction. Check your connection and try again.'
+      );
+      setSubmitting(false);
+    }
   }
 
   const payer = participants.find(p => p.id === payerId) ?? currentPerson;
@@ -95,7 +108,7 @@ export function AddTransactionModal({
       theme={{ content: { inner: 'relative flex max-h-[90dvh] flex-col' } }}
     >
       <ModalBody className="p-0">
-        <div className="flex items-start justify-center gap-4">
+        <div className="flex flex-col items-center gap-4 p-4 sm:flex-row sm:items-start">
           <div className="w-full max-w-md rounded-lg bg-white p-6 shadow dark:bg-gray-800">
             <div className="flex items-center justify-between border-b border-gray-200 pb-4 dark:border-gray-600">
               <h2 className="text-xl font-bold text-gray-900 dark:text-white">Add Transaction</h2>
@@ -103,7 +116,7 @@ export function AddTransactionModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="rounded-lg p-1.5 hover:bg-gray-100 dark:hover:bg-gray-700"
+                className="rounded-lg p-1.5 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:bg-gray-700"
               >
                 <Close className="h-5 w-5 text-gray-500 dark:text-gray-400" />
               </button>
@@ -152,7 +165,7 @@ export function AddTransactionModal({
                   renderTrigger={() => (
                     <button
                       type="button"
-                      className="rounded border border-dashed border-primary-400 px-1.5 py-0.5 font-semibold text-primary-600 dark:text-primary-500"
+                      className="rounded border border-dashed border-primary-400 px-1.5 py-0.5 font-semibold text-primary-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-primary-500"
                     >
                       {formatPayerLabel(payerId, currentPerson.id, payer.name)}
                     </button>
@@ -168,7 +181,7 @@ export function AddTransactionModal({
                 <button
                   type="button"
                   onClick={() => setSplitPanelOpen(true)}
-                  className="rounded border border-dashed border-primary-400 px-1.5 py-0.5 font-semibold text-primary-600 dark:text-primary-500"
+                  className="rounded border border-dashed border-primary-400 px-1.5 py-0.5 font-semibold text-primary-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-primary-500"
                 >
                   {splitModeLabel(split.type)}
                 </button>
@@ -177,11 +190,20 @@ export function AddTransactionModal({
               </p>
             </div>
 
+            {errorMessage && (
+              <p className="mt-4 text-sm text-red-600 dark:text-red-400">{errorMessage}</p>
+            )}
+
             <div className="mt-6 flex gap-3 border-t border-gray-200 pt-4 dark:border-gray-600">
-              <Button color="default" pill disabled={!canConfirm} onClick={handleConfirm}>
+              <Button
+                color="default"
+                pill
+                disabled={!canConfirm || submitting}
+                onClick={handleConfirm}
+              >
                 Confirm
               </Button>
-              <Button color="alternative" pill onClick={onClose}>
+              <Button color="alternative" pill onClick={onClose} disabled={submitting}>
                 Cancel
               </Button>
             </div>

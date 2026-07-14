@@ -63,6 +63,7 @@ export function ParticipantChipInput({
               type="button"
               onClick={() => onRemove(person.id)}
               aria-label={`Remove ${person.name}`}
+              className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
             >
               <Close className="h-3.5 w-3.5 text-gray-500 hover:text-gray-700 dark:text-gray-300" />
             </button>
@@ -83,7 +84,12 @@ export function ParticipantChipInput({
           className="min-w-[6rem] flex-1 border-none bg-transparent p-1 text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-0 dark:text-white dark:placeholder-gray-400"
         />
         {selected.length > 0 && (
-          <button type="button" onClick={onClearAll} aria-label="Clear all participants">
+          <button
+            type="button"
+            onClick={onClearAll}
+            aria-label="Clear all participants"
+            className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          >
             <Close className="h-4 w-4 text-gray-500 hover:text-gray-700 dark:text-gray-300" />
           </button>
         )}
@@ -102,7 +108,7 @@ export function ParticipantChipInput({
                 type="button"
                 onMouseDown={e => e.preventDefault()}
                 onClick={() => addPerson(person)}
-                className={`block w-full px-3 py-2 text-left text-sm text-gray-900 dark:text-white ${
+                className={`block w-full px-3 py-2 text-left text-sm text-gray-900 focus:outline-none focus-visible:bg-gray-100 dark:text-white dark:focus-visible:bg-gray-600 ${
                   index === highlightedIndex ? 'bg-gray-100 dark:bg-gray-600' : ''
                 }`}
               >

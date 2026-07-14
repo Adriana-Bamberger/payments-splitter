@@ -36,7 +36,7 @@ export function StatusPill({ status, onChange }: StatusPillProps) {
         type="button"
         onClick={() => setIsOpen(open => !open)}
         onBlur={() => setTimeout(() => setIsOpen(false), 150)}
-        className={`rounded-full px-3 py-1 text-sm font-medium ${STATUS_STYLES[status]}`}
+        className={`rounded-full px-3 py-1 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-1 ${STATUS_STYLES[status]}`}
       >
         {STATUS_LABELS[status]}
       </button>
@@ -52,7 +52,7 @@ export function StatusPill({ status, onChange }: StatusPillProps) {
                 onChange(s);
                 setIsOpen(false);
               }}
-              className={`block w-full rounded-full px-3 py-1 text-left text-sm font-medium ${STATUS_STYLES[s]}`}
+              className={`block w-full rounded-full px-3 py-1 text-left text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${STATUS_STYLES[s]}`}
             >
               {STATUS_LABELS[s]}
             </button>

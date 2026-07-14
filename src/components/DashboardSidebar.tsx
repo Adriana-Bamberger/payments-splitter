@@ -47,7 +47,7 @@ export function DashboardSidebar({ group, onExit }: DashboardSidebarProps) {
   }
 
   return (
-    <Sidebar aria-label="Group navigation" className="h-screen w-64 shrink-0">
+    <Sidebar aria-label="Group navigation" className="w-full shrink-0 md:h-screen md:w-64">
       <div className="flex h-full flex-col">
         <div className="mb-1 flex items-center gap-2 px-2">
           <ChartPie className="h-6 w-6 shrink-0 text-primary-600 dark:text-primary-500" />
@@ -58,7 +58,7 @@ export function DashboardSidebar({ group, onExit }: DashboardSidebarProps) {
         <button
           type="button"
           onClick={handleCopyCode}
-          className="mb-4 flex w-fit items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 font-mono text-xs text-gray-600 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+          className="mb-4 flex w-fit items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 font-mono text-xs text-gray-600 hover:bg-gray-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
         >
           {group.code}
           {copied ? (

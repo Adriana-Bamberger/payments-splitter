@@ -19,11 +19,17 @@ import type { Group, PersonId, Settlement, SettlementStatus, Split } from '../li
 // project — no websockets needed.
 const POLL_INTERVAL_MS = 3000;
 
+const SAVE_ERROR_MESSAGE =
+  'Something went wrong saving your changes. Check your connection and try again.';
+
 export function GroupPage() {
   const { code } = useParams<{ code: string }>();
   const navigate = useNavigate();
   const [group, setGroup] = useState<Group | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [settleConfirmOpen, setSettleConfirmOpen] = useState(false);
 
@@ -34,26 +40,61 @@ export function GroupPage() {
       return;
     }
 
-    store.getGroup(code).then(fetched => {
-      if (!fetched) {
-        navigate('/');
-        return;
-      }
-      setGroup(fetched);
-      setLoading(false);
-    });
-  }, [code, navigate]);
+    let cancelled = false;
+    setLoading(true);
+    setLoadError(false);
+    store
+      .getGroup(code)
+      .then(fetched => {
+        if (cancelled) return;
+        if (!fetched) {
+          navigate('/');
+          return;
+        }
+        setGroup(fetched);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLoading(false);
+          setLoadError(true);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+    // loadAttempt is only a dependency so "Try again" can force this effect to rerun.
+  }, [code, navigate, loadAttempt]);
 
-  // Poll for changes made by others in the group.
+  // Poll for changes made by others in the group. Failures are silent —
+  // a transient blip shouldn't interrupt the session, it'll retry in 3s.
   useEffect(() => {
     if (!code) return;
     const intervalId = setInterval(() => {
-      store.getGroup(code).then(fetched => {
-        if (fetched) setGroup(fetched);
-      });
+      store
+        .getGroup(code)
+        .then(fetched => {
+          if (fetched) setGroup(fetched);
+        })
+        .catch(() => {});
     }, POLL_INTERVAL_MS);
     return () => clearInterval(intervalId);
   }, [code]);
+
+  if (loadError) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white p-6 dark:bg-gray-900">
+        <div className="text-center">
+          <p className="text-gray-600 dark:text-gray-300">
+            We couldn&rsquo;t load this group. Check your connection and try again.
+          </p>
+          <Button color="default" pill className="mt-4" onClick={() => setLoadAttempt(n => n + 1)}>
+            Try again
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   if (loading || !group) return null;
 
@@ -75,8 +116,12 @@ export function GroupPage() {
       ...group,
       transactions: group.transactions.filter(t => t.id !== transactionId),
     };
-    await store.saveGroup(updated);
-    setGroup(updated);
+    try {
+      await store.saveGroup(updated);
+      setGroup(updated);
+    } catch {
+      setSaveError(SAVE_ERROR_MESSAGE);
+    }
   }
 
   async function handleAddTransaction(input: {
@@ -98,6 +143,8 @@ export function GroupPage() {
         },
       ],
     };
+    // Let AddTransactionModal's own error UI handle failures here — it
+    // already tracks a submitting/error state for this specific action.
     await store.saveGroup(updated);
     setGroup(updated);
     setAddModalOpen(false);
@@ -113,9 +160,13 @@ export function GroupPage() {
       status: 'pending',
     }));
     const updated: Group = { ...group, settledAt: new Date().toISOString(), settlements };
-    await store.saveGroup(updated);
-    setGroup(updated);
-    setSettleConfirmOpen(false);
+    try {
+      await store.saveGroup(updated);
+      setGroup(updated);
+      setSettleConfirmOpen(false);
+    } catch {
+      setSaveError(SAVE_ERROR_MESSAGE);
+    }
   }
 
   async function handleStatusChange(settlementId: string, status: SettlementStatus) {
@@ -125,11 +176,14 @@ export function GroupPage() {
       s.id === settlementId ? { ...s, status } : s
     );
     const updated: Group = { ...group, settlements: updatedSettlements };
-    await store.saveGroup(updated);
-    setGroup(updated);
-
-    if (!wasAllCompleted && areAllSettlementsCompleted(updatedSettlements)) {
-      fireCelebrationConfetti();
+    try {
+      await store.saveGroup(updated);
+      setGroup(updated);
+      if (!wasAllCompleted && areAllSettlementsCompleted(updatedSettlements)) {
+        fireCelebrationConfetti();
+      }
+    } catch {
+      setSaveError(SAVE_ERROR_MESSAGE);
     }
   }
 
@@ -139,11 +193,25 @@ export function GroupPage() {
   const fullySettled = areAllSettlementsCompleted(group.settlements);
 
   return (
-    <div className="flex min-h-screen bg-white dark:bg-gray-900">
+    <div className="flex min-h-screen flex-col bg-white md:flex-row dark:bg-gray-900">
       <DashboardSidebar group={group} onExit={handleExit} />
-      <main className="flex-1 p-8">
+      <main className="flex-1 p-4 md:p-8">
+        {saveError && (
+          <div className="mb-6 flex items-start justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-300">
+            <span>{saveError}</span>
+            <button
+              type="button"
+              onClick={() => setSaveError(null)}
+              aria-label="Dismiss"
+              className="shrink-0 rounded font-medium hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
         {!locked && (
-          <div className="mb-6 flex justify-end gap-3">
+          <div className="mb-6 flex flex-wrap justify-end gap-3">
             <Button color="default" pill onClick={() => setAddModalOpen(true)}>
               Add Transaction
             </Button>

@@ -13,12 +13,14 @@ export function JoinGroupForm() {
   const [code, setCode] = useState('');
   const [nameError, setNameError] = useState<string | null>(null);
   const [codeError, setCodeError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setNameError(null);
     setCodeError(null);
+    setFormError(null);
 
     const trimmedName = name.trim();
     if (!isValidPersonName(trimmedName)) {
@@ -31,20 +33,24 @@ export function JoinGroupForm() {
     }
 
     setSubmitting(true);
-    const result = await store.joinGroup(code, trimmedName);
-    setSubmitting(false);
-
-    if (!result.ok) {
-      if (result.error === 'not_found') {
-        setCodeError('We couldn’t find a group with that code.');
-      } else {
-        setNameError('That name’s already taken in this group — try a different one.');
+    try {
+      const result = await store.joinGroup(code, trimmedName);
+      if (!result.ok) {
+        if (result.error === 'not_found') {
+          setCodeError('We couldn’t find a group with that code.');
+        } else {
+          setNameError('That name’s already taken in this group — try a different one.');
+        }
+        return;
       }
-      return;
-    }
 
-    setSession({ groupCode: result.group.code, userName: result.person.name });
-    navigate(`/group/${result.group.code}`);
+      setSession({ groupCode: result.group.code, userName: result.person.name });
+      navigate(`/group/${result.group.code}`);
+    } catch {
+      setFormError('Something went wrong — check your connection and try again.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -90,6 +96,8 @@ export function JoinGroupForm() {
           <HelperText>It should look something like j6d-8gh-skd</HelperText>
         )}
       </div>
+
+      {formError && <p className="text-sm text-red-600 dark:text-red-400">{formError}</p>}
 
       <Button type="submit" color="default" pill className="w-full" disabled={submitting}>
         Join group &rarr;
