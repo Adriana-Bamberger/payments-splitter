@@ -1,11 +1,12 @@
 import { Routes, Route } from 'react-router';
-import App from './App';
+import { LandingPage } from './pages/LandingPage';
+import { GroupPage } from './pages/GroupPage';
 
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<App />} />
-      {/* Add future routes here: <Route path="/dashboard" element={<Dashboard />} /> */}
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/group/:code" element={<GroupPage />} />
     </Routes>
   );
 }

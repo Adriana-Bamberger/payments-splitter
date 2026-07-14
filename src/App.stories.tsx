@@ -1,10 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { within, expect } from 'storybook/test';
+import { MemoryRouter } from 'react-router';
 import App from './App';
 
 const meta = {
   title: 'App/MainWorkspace',
   component: App,
+  decorators: [
+    Story => (
+      <MemoryRouter initialEntries={['/']}>
+        <Story />
+      </MemoryRouter>
+    ),
+  ],
   parameters: {
     layout: 'fullscreen',
   },
@@ -19,6 +27,6 @@ export const DefaultWorkspaceView: Story = {
     const heading = canvas.getByRole('heading', { level: 1 });
 
     await expect(heading).toBeInTheDocument();
-    await expect(heading.textContent).toContain('Payments-Splitter');
+    await expect(heading.textContent).toContain('Payments Splitter');
   },
 };
