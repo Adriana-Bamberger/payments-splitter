@@ -1,3 +1,20 @@
 @import 'tailwindcss';
 @import 'flowbite-react/plugin/tailwindcss';
+@import '@fontsource-variable/inter';
 @source '../.flowbite-react/class-list.json';
+
+@theme {
+  --font-sans: 'Inter Variable', sans-serif;
+
+  --color-primary-50: #fcf3f6;
+  --color-primary-100: #f9e3ea;
+  --color-primary-200: #f2c2d0;
+  --color-primary-300: #e695ab;
+  --color-primary-400: #d45e7f;
+  --color-primary-500: #bb3055;
+  --color-primary-600: #a62448;
+  --color-primary-700: #8a1d3b;
+  --color-primary-800: #721a32;
+  --color-primary-900: #611a2d;
+  --color-primary-950: #3a0d1a;
+}
