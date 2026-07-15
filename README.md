@@ -243,3 +243,181 @@ things render:
 | `LandingPage.stories.tsx`                                                                                 |    2    | Default tab, switching tabs                                                                                                                                                                                                                        |
 | `HexBackground.stories.tsx`                                                                               |    2    | Light/dark background rendering                                                                                                                                                                                                                    |
 | `EmptyTransactions.stories.tsx`, `EmptyTransactionsIllustration.stories.tsx`, `ArchiveBanner.stories.tsx` | 1 each  | Presentational-only states                                                                                                                                                                                                                         |
+
+---
+
+## Questions
+
+### 1. What was your workflow? / What tools did you use?
+
+#### **Editor/tooling**
+
+VS Code, with Claude Code doing most of the actual typing. Figma for
+the design screens.
+
+#### **Design input**
+
+The brief itself was text-only — no screens were provided. I already
+had an old Figma file for an unrelated project (a questions/icebreaker game) sitting
+around, and its screens happened to have roughly the right shape (a landing flow, a
+dashboard, a modal-driven "add a thing" interaction). I spent about half an hour in
+Figma reworking it into a payment-splitter flow — landing page, dashboard, add-transaction
+modal, split options, settle-up — then exported it as 2x PNGs into `design/` as
+reference for the build plan. So the 21 screens in that folder aren't part of the brief;
+they're a self-authored spec I produced quickly by adapting existing work rather than
+designing from a blank canvas.
+
+#### **Stack**
+
+React 19 + TypeScript + Vite, Tailwind v4 + flowbite-react for components,
+React Router, a small Express + lowdb server for the backend.
+
+#### **Quality tooling set up from the start**
+
+ESLint + Prettier + Husky/lint-staged
+(pre-commit) and `npm audit` (pre-push), a GitHub Actions workflow running
+format/lint/typecheck on every push and PR, Vitest for unit tests, and Storybook with
+`@storybook/addon-vitest` for real-browser component/interaction tests.
+
+#### **Git / Version control**
+
+Small, sequential commits roughly following the phases below
+(scaffolding → design assets → pure logic → pages → backend → accessibility/dark mode →
+tests → docs), all on `main` — this was a solo, single-branch build rather than a
+PR-per-feature workflow.
+
+### 2. Walk us through how you approached the task (including any AI tools and how you used them)
+
+I used Claude Code as the primary build tool, but treated it as an implementer executing
+a plan I'd shaped, not as something I handed the brief to and walked away from. Roughly:
+
+1. **Adapted an old Figma file into the design screens, then turned those + the brief into a written spec**
+
+(`payments-splitter-build-plan.md`) before any code. The brief only gave me the text above — no designs — so I reused a Figma file from an unrelated old project, reworked it for this flow in about half an hour, and treated the result as my own spec to build against rather than something handed to me. From there I extracted numbered requirements from the screens, and explicitly worked through the one architectural fork the brief forces: can two people on two machines see the same group without _something_ shared between them? That ruled out a pure-`localStorage` build and led to the "light Express - lowdb backend behind Vite's dev proxy" decision, documented with the rejected alternative in the plan and again in the README's "Logic and design choices" section.
+
+2. **Made the product calls myself, up front, and recorded them in a decisions log**
+
+   (primary colour, delete-on-hover instead of editing, members-only participant picker,
+   hardcoded NZD, confetti + archive banner on full settlement) — rather than letting
+   these get decided ad hoc mid-implementation, or leaving them for the AI to invent
+   silently. Smaller mechanical choices (group-code charset, poll interval, undo-toast
+   duration) I explicitly left for Claude Code to pick sensibly during the build, since
+   they don't change behaviour anyone would notice.
+
+3. **Had the pure logic and its tests written first, before any UI**
+
+Money handling, split calculation, balance computation, debt simplification — since that's the code most likely to be subtly wrong and cheapest to get right in isolation. The rest of the build (landing page, dashboard shell, add-transaction modal, settle-up, backend wiring, then polish: accessibility, dark mode, styling fixes) followed in the phased order laid out in the build plan, each phase as its own commit.
+
+4. **Used Storybook + play-function tests as a way to review UI work without me having to manually drive the app into every state**
+
+   (empty, locked, settled, error, etc.) — I'd check a story's rendered result and interaction trace rather than clicking through the whole app by hand for every change.
+
+5. **Reviewed and steered rather than accepting output wholesale**
+
+   e.g. the split
+   remainder rule, the "credit payer / debit every participant" balance formulation, and
+   the greedy min-cash-flow simplification are all documented with the reasoning in the
+   README precisely because I pushed for the _why_ to be written down next to the code,
+   not just the _what_.
+
+### 3. What assumptions did you make, given the brief was vague?
+
+- **Scope is a single live event, not a persisted product.**
+
+  No accounts, no login, no
+  group history/list — you create or join one group, use it for the event, and the app is
+  done. This shaped almost everything else (no auth, trust-based status editing, one
+  currency).
+
+- **"Share the code" implies real cross-device joining**
+
+  Not just "the same browser
+  remembers the code" — this is why a backend exists at all despite "local-only" framing.
+
+- **Trust over enforcement.**
+
+  Nobody logs in, so I assumed it's fine for anyone in the
+  group to edit anyone's payment status or delete a transaction — this is a tool for
+  people who already trust each other at a dinner table, not a payments platform needing
+  authorization checks.
+
+- **Corrections don't need a full edit flow.**
+
+  I assumed delete-and-re-add is an acceptable substitute for editing a transaction in place, given the brief didn't call out editing and I only designed a delete affordance into the screens I made.
+
+- **One currency, chosen arbitrarily (NZD)**
+
+  Rather than building a currency picker
+  nobody asked for — the brief never mentioned multi-currency, so I treated it as
+  out-of-scope rather than a gap to fill defensively.
+
+- **"Smallest possible list of payments" means greedy min-cash-flow is good enough**
+
+  Not a requirement for the mathematically optimal minimum (which is NP-hard in general) — the
+  greedy approach guarantees ≤ n−1 payments and is simple enough to reason about and test
+  exhaustively, which felt like the right trade for a small trusted-group tool.
+
+- **Settling is a one-way, permanent lock**
+
+  Not a draft state you can reopen — the brief's
+  "you will not be able to go and change it" language was taken literally.
+
+- **My own design screens became the scope boundary, once drawn.**
+
+  The brief left layout
+  and flow entirely open, so once I'd sketched screens for it (in the half hour of Figma
+  work above) I treated them as the spec and built to them, rather than letting scope
+  creep back in during implementation — e.g. no receipt photos, no per-transaction notes,
+  no reminders, none of which the brief asked for and none of which I'd drawn.
+
+### 4. If you had another day, what would you add or improve?
+
+- **Real-time sync instead of 3-second polling**
+
+  (`GroupPage.tsx`) — fine for a couple of
+  people at a table, but websockets (or SSE) would remove the lag and the wasted requests,
+  and would let me handle concurrent edits more thoughtfully instead of relying on
+  last-write-wins.
+
+- **Transaction editing.**
+
+  Delete-and-re-add is a reasonable v1 trade-off but a real edit
+  flow (reusing the Add Transaction modal pre-filled) is the most obvious missing
+  convenience feature.
+
+- **Wire the test suites into CI.**
+
+  The GitHub Actions workflow currently runs
+  format/lint/typecheck only — `test:unit` and `test:storybook` should run there too;
+  right now a regression could merge as long as it type-checks.
+
+- **A lightweight optimistic-locking or conflict indicator**
+
+  For concurrent edits from two
+  devices, instead of silently trusting whichever poll lands last.
+
+- **Multi-currency support**
+
+  If real usage showed it mattered — the `money.ts`
+  abstraction already isolates formatting, so this wouldn't require touching the split/
+  balance math.
+
+- **A proper mobile pass**
+
+  the layouts were built against the provided desktop-oriented
+  screens; I'd want to actually test on a phone (the realistic device for "add an expense
+  at dinner") rather than just responsive breakpoints in a resized browser.
+
+- **Deployment story.**
+
+  Right now this is deliberately spin-up/shut-down-only, which was
+  the right scope for the brief, but a real "share a link, no laptop required" version
+  would need actual hosting and a real database instead of a JSON file on someone's
+  machine.
+
+- **An accessibility pass with real assistive tech**
+
+  Not just `prefers-reduced-motion`
+  and the axe checks Storybook runs automatically, screen-reader testing of the modal
+  flows and the chip combobox in particular, since custom components are exactly where a11y
+  regressions hide.
