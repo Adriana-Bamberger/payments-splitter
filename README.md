@@ -372,6 +372,10 @@ Money handling, split calculation, balance computation, debt simplification — 
 
 ### 4. If you had another day, what would you add or improve?
 
+- **UI clean up**
+
+  A bunch of small tidy-ups around the app, things like button padding, margin, text size, modal paddings, the z-axis of the status picker. and many more.
+
 - **Real-time sync instead of 3-second polling**
 
   (`GroupPage.tsx`) — fine for a couple of
