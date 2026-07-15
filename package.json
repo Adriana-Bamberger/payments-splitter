@@ -17,7 +17,9 @@
     "prepare": "husky",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "test": "vitest"
+    "test": "vitest",
+    "test:unit": "vitest --project=unit run",
+    "test:storybook": "vitest --project=storybook run"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",
